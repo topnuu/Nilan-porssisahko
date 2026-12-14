@@ -1,0 +1,73 @@
+# Lattialämmitys pörssisähkön mukaan
+#
+# Ajetaan joka vartti. Päättää lattian käyrän siirron (HR 1804) hinnan,
+# ennusteen ja tasatun huonelämmön mukaan.
+#
+# kirjoita: false = koetila, päätökset vain lokiin (Lokikirja, hakusana "Lattiaohjaus")
+# kirjoita: true  = ohjaa pumppua
+#
+# Negatiivinen siirto kirjoitetaan kahden komplementtina: -2,0 °C = -200 -> 65336.
+
+- id: lattialammitys_porssisahko
+  alias: Lattialämmitys pörssisähkön mukaan
+  description: Säätää lattian käyrän siirtoa hinnan, ennusteen ja huonelämmön mukaan
+  mode: single
+  triggers:
+    - trigger: time_pattern
+      minutes: "/15"
+      seconds: 50
+  variables:
+    kirjoita: false
+    perus: -2.0            # asentajan käyrän siirto
+    kallis_raja: 15        # snt/kWh sis. alv
+    halpa_ero: 3           # halpa = vähintään näin paljon alle tulevan keskihinnan
+    huone_max: 23
+    huone_kallis_min: 20
+    huone_hata: 19
+    huone: "{{ states('sensor.huonelampo_tasattu') | float(20) }}"
+    ulko: "{{ states('sensor.ulkoilma') | float(0) }}"
+    min24: "{{ states('sensor.ulkolampo_min_24h') | float(ulko) }}"
+    nyt: "{{ states('sensor.sahko_nyt') | float(-1) }}"
+    max6: "{{ states('sensor.sahko_max_6h') | float(0) }}"
+    ka: "{{ states('sensor.sahko_keskihinta_24h') | float(nyt) }}"
+    nykyinen: "{{ states('sensor.kayran_siirto') | float(perus) }}"
+    kallis_lasku: "{{ -2 if ulko > -5 else (-1 if ulko > -15 else 0) }}"
+    pakkanen: "{{ min24 <= -15 and (ulko - min24) >= 8 and nyt <= ka }}"
+    tila: >
+      {% if nyt < 0 %}ei_hintaa
+      {% elif huone < huone_hata %}hatajarru
+      {% elif nyt >= kallis_raja and nyt >= ka %}{{ 'kallis' if huone > huone_kallis_min else 'kallis_suojaus' }}
+      {% elif huone >= huone_max %}ylaraja
+      {% elif max6 >= kallis_raja and nyt <= max6 - halpa_ero %}esilataus
+      {% elif pakkanen %}pakkanen
+      {% elif nyt <= ka - halpa_ero %}halpa
+      {% else %}normaali{% endif %}
+    tavoite: >
+      {% if tila == 'kallis' %}{{ perus + kallis_lasku }}
+      {% elif tila in ['esilataus', 'pakkanen', 'halpa'] %}{{ perus + 2 }}
+      {% else %}{{ perus }}{% endif %}
+  conditions:
+    - condition: template
+      value_template: "{{ -6 <= tavoite | float <= 3 }}"
+  actions:
+    - action: logbook.log
+      data:
+        name: Lattiaohjaus
+        message: >
+          {{ tila }}: siirto {{ nykyinen }} -> {{ tavoite }} |
+          hinta {{ nyt }}, max6h {{ max6 }}, ka {{ ka }} snt |
+          huone {{ huone }}, ulko {{ ulko }}, min24 {{ min24 }}
+    - condition: template
+      value_template: "{{ kirjoita and (tavoite | float - nykyinen) | abs > 0.05 }}"
+    - action: modbus.write_register
+      data:
+        hub: nilan
+        slave: 30
+        address: 1804
+        value: >
+          {% set v = (tavoite | float * 100) | int %}
+          {{ [v if v >= 0 else 65536 + v] }}
+    - delay: "00:00:05"
+    - action: homeassistant.update_entity
+      target:
+        entity_id: sensor.kayran_siirto

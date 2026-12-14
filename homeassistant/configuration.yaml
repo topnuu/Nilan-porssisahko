@@ -1,0 +1,295 @@
+# Nilan VP18 M2 EK (CTS602): pörssisähköohjauksen sensorit
+#
+# Lisää nämä osiot omaan configuration.yaml-tiedostoosi. Jos tiedostossa on jo
+# avain sensor:, modbus: tai template:, yhdistä listat saman avaimen alle.
+#
+# Vaihda paikkamerkit:
+#   SARJAPORTTI            -> /dev/serial/by-id/usb-FTDI_...-if00-port0
+#   NORDPOOL_CONFIG_ENTRY  -> Nord Pool -integraation config_entry-tunnus
+
+sensor:
+  # Huonelämmön tunnin mediaani. Poistoilma-anturi (T10) heittelee sulatuksen
+  # aikana, joten ohjaus käyttää tätä tasattua arvoa.
+  - platform: statistics
+    name: Huonelämpö tasattu
+    unique_id: huonelampo_tasattu
+    entity_id: sensor.huonelampo
+    state_characteristic: median
+    max_age:
+      minutes: 60
+    sampling_size: 200
+    precision: 1
+
+modbus:
+  - name: nilan
+    type: serial
+    port: SARJAPORTTI
+    baudrate: 19200
+    bytesize: 8
+    method: rtu
+    parity: E
+    stopbits: 1
+    sensors:
+      # --- Lämpötilat (input-rekisterit, arvo x 0,01 °C) ---
+      - name: Huonelämpö            # T10 poistoilma
+        device_address: 30
+        address: 210
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 30
+      - name: Ulkoilma              # T1 raitisilma
+        device_address: 30
+        address: 201
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 30
+      - name: Tuloilma              # T2
+        device_address: 30
+        address: 202
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 30
+      - name: Lattian menovesi      # T14
+        device_address: 30
+        address: 214
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 30
+      - name: Käyttövesi ylä        # T11
+        device_address: 30
+        address: 211
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 60
+      - name: Käyttövesi ala        # T12
+        device_address: 30
+        address: 212
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 60
+      - name: Lauhdutin             # T5
+        device_address: 30
+        address: 205
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 60
+      - name: Höyrystin             # T6
+        device_address: 30
+        address: 206
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        device_class: temperature
+        scan_interval: 60
+
+      # --- Tila ---
+      - name: Lämpöpumpun tila      # esim. 4 valmius, 7 lämmitys, 13 sulatus
+        device_address: 30
+        address: 1002
+        input_type: input
+        data_type: int16
+        scan_interval: 30
+
+      # --- Asetukset (holding-rekisterit, vain luku tässä) ---
+      - name: Huoneen asetusarvo
+        device_address: 30
+        address: 1004
+        input_type: holding
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        scan_interval: 300
+      - name: Lattian toimintatapa  # 0 pumppu/jäätymissuoja, 1 aina, 2 vain kun huone kylmä
+        device_address: 30
+        address: 1801
+        input_type: holding
+        data_type: int16
+        scan_interval: 300
+      - name: Menovesi min
+        device_address: 30
+        address: 1802
+        input_type: holding
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        scan_interval: 300
+      - name: Menovesi max
+        device_address: 30
+        address: 1803
+        input_type: holding
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        scan_interval: 300
+      - name: Käyrän siirto         # automaation ohjaama arvo
+        device_address: 30
+        address: 1804
+        input_type: holding
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        scan_interval: 300
+      - name: Lämmityskäyrä
+        device_address: 30
+        address: 1805
+        input_type: holding
+        data_type: int16
+        scan_interval: 300
+      - name: Lattian lämmitystapa  # 0 pois, 1 sähkö, 2 lämpöpumppu, 3 molemmat
+        device_address: 30
+        address: 1807
+        input_type: holding
+        data_type: int16
+        scan_interval: 300
+      - name: Lattian aktiivinen asetus
+        device_address: 30
+        address: 1800
+        input_type: input
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        scan_interval: 60
+      - name: Käyttövesi ylä asetus
+        device_address: 30
+        address: 1700
+        input_type: holding
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        scan_interval: 300
+      - name: Käyttövesi ala asetus
+        device_address: 30
+        address: 1701
+        input_type: holding
+        data_type: int16
+        scale: 0.01
+        precision: 1
+        unit_of_measurement: "°C"
+        scan_interval: 300
+
+template:
+  # Seuraavan 24 tunnin kylmin ennustettu lämpötila (Met.no)
+  - trigger:
+      - trigger: time_pattern
+        minutes: 5
+      - trigger: homeassistant
+        event: start
+    action:
+      - action: weather.get_forecasts
+        target:
+          entity_id: weather.forecast_koti
+        data:
+          type: hourly
+        response_variable: ennuste
+    sensor:
+      - name: Ulkolämpö min 24h
+        unique_id: ulkolampo_min_24h
+        unit_of_measurement: "°C"
+        device_class: temperature
+        state: >
+          {{ ennuste['weather.forecast_koti'].forecast[:24]
+             | map(attribute='temperature') | min }}
+
+  # Sähkön varttihinnat (Nord Pool, EUR/MWh -> snt/kWh, sis. alv 25,5 %)
+  - trigger:
+      - trigger: time_pattern
+        minutes: "/15"
+        seconds: 20
+      - trigger: homeassistant
+        event: start
+    action:
+      - action: nordpool.get_prices_for_date
+        data:
+          config_entry: NORDPOOL_CONFIG_ENTRY
+          date: "{{ (now() - timedelta(days=1)).date() }}"
+          areas: FI
+          currency: EUR
+        response_variable: eilen
+        continue_on_error: true
+      - action: nordpool.get_prices_for_date
+        data:
+          config_entry: NORDPOOL_CONFIG_ENTRY
+          date: "{{ now().date() }}"
+          areas: FI
+          currency: EUR
+        response_variable: tanaan
+        continue_on_error: true
+      - action: nordpool.get_prices_for_date
+        data:
+          config_entry: NORDPOOL_CONFIG_ENTRY
+          date: "{{ (now() + timedelta(days=1)).date() }}"
+          areas: FI
+          currency: EUR
+        response_variable: huomenna
+        continue_on_error: true
+      - variables:
+          hinnat: >
+            {% set ns = namespace(l=[]) %}
+            {% for r in [eilen | default({}), tanaan | default({}), huomenna | default({})] %}
+              {% if r is mapping and 'FI' in r %}
+                {% for p in r['FI'] %}
+                  {% set ns.l = ns.l + [{'s': as_timestamp(p.start), 'e': as_timestamp(p.end), 'p': (p.price / 10 * 1.255) | round(2)}] %}
+                {% endfor %}
+              {% endif %}
+            {% endfor %}
+            {{ ns.l }}
+    sensor:
+      - name: Sähkö nyt
+        unique_id: sahko_nyt
+        unit_of_measurement: "snt/kWh"
+        state: >
+          {% set t = as_timestamp(now()) %}
+          {{ hinnat | selectattr('s', 'le', t) | selectattr('e', 'gt', t)
+             | map(attribute='p') | list | first | default(none) }}
+      - name: Sähkö max 6h
+        unique_id: sahko_max_6h
+        unit_of_measurement: "snt/kWh"
+        state: >
+          {% set t = as_timestamp(now()) %}
+          {% set l = hinnat | selectattr('e', 'gt', t) | selectattr('s', 'lt', t + 6*3600)
+                     | map(attribute='p') | list %}
+          {{ l | max if l else none }}
+      - name: Sähkö keskihinta 24h  # vain tulevat tunnit
+        unique_id: sahko_keskihinta_24h
+        unit_of_measurement: "snt/kWh"
+        state: >
+          {% set t = as_timestamp(now()) %}
+          {% set l = hinnat | selectattr('e', 'gt', t) | selectattr('s', 'lt', t + 24*3600)
+                     | map(attribute='p') | list %}
+          {{ (l | sum / l | count) | round(2) if l else none }}
