@@ -24,7 +24,8 @@
     huone_max: 23
     huone_kallis_min: 20
     huone_hata: 19
-    huone: "{{ states('sensor.huonelampo_tasattu') | float(20) }}"
+    # Tasattu huonelämpö; jos se puuttuu, käytetään suoraa lukemaa
+    huone: "{{ states('sensor.huonelampo_tasattu') | float(states('sensor.huonelampo') | float(20)) }}"
     ulko: "{{ states('sensor.ulkoilma') | float(0) }}"
     min24: "{{ states('sensor.ulkolampo_min_24h') | float(ulko) }}"
     nyt: "{{ states('sensor.sahko_nyt') | float(-1) }}"

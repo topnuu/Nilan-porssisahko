@@ -38,8 +38,9 @@ Nilan CTS602  ⇄  RS485 (Cat6)  ⇄  USB–RS485-sovitin  ⇄  Raspberry Pi 5 /
 1. Kytke Modbus-väylä ohjeen [`docs/kytkenta.md`](docs/kytkenta.md) mukaan.
 2. Lisää Home Assistantiin Nord Pool (alue FI) ja Met.no. Anna sääpalvelulle entiteettitunnus `weather.forecast_koti` tai vaihda tunnus tiedostoihin.
 3. Kopioi `configuration.yaml`-tiedoston osiot omaan tiedostoosi ja korvaa paikkamerkit. `SARJAPORTTI` on sovittimen polku, jonka löydät kohdasta Asetukset → Järjestelmä → Laitteisto → Kaikki laitteet (`/dev/serial/by-id/...`). `NORDPOOL_CONFIG_ENTRY` on Nord Pool -integraation tunnus. Sen näet, kun avaat toiminnon `nordpool.get_prices_for_date` Toiminnot-työkalussa ja vaihdat YAML-tilaan.
-4. Lisää automaatio tiedostosta `automations.yaml`. Se alkaa koetilassa (`kirjoita: false`) ja kirjaa päätöksensä vain lokiin.
-5. Seuraa lokikirjaa hakusanalla *Lattiaohjaus* ainakin vuorokauden. Kun päätökset näyttävät järkeviltä, vaihda `kirjoita: true`.
+4. Käynnistä Home Assistant kokonaan uudelleen (Asetukset → Järjestelmä → Käynnistä uudelleen). Pelkkä automaatioiden uudelleenlataus ei lataa uusia `sensor:`-osioita. Tarkista, että `sensor.huonelampo_tasattu` näkyy Tilat-näkymässä.
+5. Lisää automaatio tiedostosta `automations.yaml`. Se alkaa koetilassa (`kirjoita: false`) ja kirjaa päätöksensä vain lokiin.
+6. Seuraa lokikirjaa hakusanalla *Lattiaohjaus* ainakin vuorokauden. Kun päätökset näyttävät järkeviltä, vaihda `kirjoita: true`.
 
 ## Turvallisuus
 

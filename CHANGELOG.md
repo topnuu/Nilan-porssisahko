@@ -2,6 +2,8 @@
 
 ## 2026-12-14
 
+Iltapäivän lokissa huonelämpö oli joka merkinnässä tasan 20 °C. Tasattu sensori ei ollut latautunut, koska Home Assistantia ei ollut käynnistetty kokonaan uudelleen, ja automaatio käytti oletusarvoa. Siksi se valitsi 44–46 sentin huipussa tilan kallis_suojaus eikä laskenut lattiaa. Nyt automaatio käyttää suoraa huonelämpöä, jos tasattu arvo puuttuu.
+
 Automaatio putosi pois käytöstä, koska `automations.yaml`-tiedoston sisennykset menivät puhelimella muokatessa sekaisin. Kirjoitin tiedoston uudelleen tietokoneella.
 
 Korjattu logiikka teki ensimmäisen päätöksensä klo 6.15: se latasi lattiaa ennen 36 sentin aamuhuippua.
