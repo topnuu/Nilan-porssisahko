@@ -5,15 +5,24 @@ Automaatio päättää joka vartti lattian käyrän siirron. Siirto nostaa tai l
 | Tila | Ehto | Käyrän siirto | Perustelu |
 | --- | --- | --- | --- |
 | hätäjarru | huone alle 19 °C | −2 (normaali) | asumismukavuus menee säästön edelle |
-| kallis | hinta vähintään 15 snt ja yli tulevan keskihinnan, huone yli 20 °C | −4 (pakkasella −3 tai −2) | lattiaan varattu lämpö riittää, ja kompressori hoitaa loput |
+| pito | huone yli 25 °C | ennallaan | lukema on saunan tai uunin lämmittämää poistoilmaa, ei huonelämpö |
+| kallis | hinta vähintään 15 snt ja yli tulevan keskihinnan, huone yli 20,5 °C (jo laskettuna yli 20 °C) | −4 (pakkasella −3 tai −2) | lattiaan varattu lämpö riittää, ja kompressori hoitaa loput |
 | kallis_suojaus | kuten edellä, mutta huone 20 °C tai alle | −2 | huone ei saa laskea 19 asteeseen kalliinakaan aikana |
-| yläraja | huone 23 °C tai yli | −2 | lattiaa ei ladata liian lämpimäksi |
+| yläraja | huone 23 °C tai yli (jo ladattuna), muuten 22,5 °C tai yli | −2 | lattiaa ei ladata liian lämpimäksi |
 | esilataus | kallis jakso tulossa 6 tunnin sisällä ja nyt vähintään 3 snt halvempaa | 0 | betoni varaa lämmön ennen huippua |
 | pakkanen | ennusteessa alle −15 °C ja yli 8 astetta nykyistä kylmempää | 0 | hidas lattia ehtii lämmetä ennen pakkasta |
 | halpa | hinta vähintään 3 snt alle tulevan keskihinnan | 0 | sähkövastus käy halvoilla tunneilla |
 | normaali | mikään edellisistä ei täyty | −2 | asentajan perustaso |
 
 Huonelämpö on poistoilman (T10) tunnin mediaani. Hinnoissa on mukana alv, ja keskihinta lasketaan vain tulevista tunneista.
+
+## Hystereesi ja pitoaika
+
+Huonerajoilla on puolen asteen hystereesi, jotta 19,9 ja 20,1 asteen vaihtelu ei vaihda tilaa joka vartti. Automaatio ei tarvitse erillistä muistia, koska nykyinen käyrän siirto kertoo, onko lattiaa jo laskettu tai ladattu. Lisäksi siirtoa muutetaan enintään kerran tunnissa. Hätäjarru on poikkeus ja toimii heti.
+
+## Sauna ja uuni
+
+Huonelämpö luetaan poistoilmasta, joten sauna ja uuni näkyvät siinä suoraan. Joulun aikaan lukema nousi kolmesti noin 30 asteeseen pariksi tunniksi. Tunnin mediaani ei poista näin pitkää piikkiä, joten yli 25 asteen lukemalla automaatio jättää siirron ennalleen. Pysyvä korjaus olisi erillinen huonelämpömittari.
 
 ## Kompressori ensin
 

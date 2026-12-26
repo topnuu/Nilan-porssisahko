@@ -1,5 +1,15 @@
 # Muutokset
 
+## 2026-12-26
+
+Kävin läpi koetilan datan 16.–26.12. Ulkona oli 0…+5 astetta, ja 15 sentin raja ylittyi vain 17.12. ja 22.12., joten kallis tila ja pakkaslogiikka eivät vielä päässeet kunnolla koetukselle.
+
+Poistoilman lämpö nousi 22.12., 23.12. ja 25.12. noin 30 asteeseen saunan ja uunin takia. Automaatio olisi tulkinnut tämän ylärajaksi ja jättänyt esilatauksen väliin. Nyt yli 25 asteen lukema jättää siirron ennalleen (tila pito).
+
+Huonerajoille tuli puolen asteen hystereesi, ja siirtoa muutetaan enintään kerran tunnissa. Hätäjarru ohittaa pitoajan.
+
+Pumppu pitää huoneen itse 20 asteessa, kun se ei lämmitä varaajaa. Kalliina aikana lattiaa ei siksi lasketa ennen kuin esilataus on nostanut huoneen yli 20,5 asteen.
+
 ## 2026-12-14
 
 Iltapäivän lokissa huonelämpö oli joka merkinnässä tasan 20 °C. Tasattu sensori ei ollut latautunut, koska Home Assistantia ei ollut käynnistetty kokonaan uudelleen, ja automaatio käytti oletusarvoa. Siksi se valitsi 44–46 sentin huipussa tilan kallis_suojaus eikä laskenut lattiaa. Nyt automaatio käyttää suoraa huonelämpöä, jos tasattu arvo puuttuu.

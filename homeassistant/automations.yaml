@@ -24,6 +24,7 @@
     huone_max: 23
     huone_kallis_min: 20
     huone_hata: 19
+    huone_sauna: 25        # tätä lämpimämpi poistoilma = sauna tai uuni, siirto pidetään ennallaan
     # Tasattu huonelämpö; jos se puuttuu, käytetään suoraa lukemaa
     huone: "{{ states('sensor.huonelampo_tasattu') | float(states('sensor.huonelampo') | float(20)) }}"
     ulko: "{{ states('sensor.ulkoilma') | float(0) }}"
@@ -34,11 +35,17 @@
     nykyinen: "{{ states('sensor.kayran_siirto') | float(perus) }}"
     kallis_lasku: "{{ -2 if ulko > -5 else (-1 if ulko > -15 else 0) }}"
     pakkanen: "{{ min24 <= -15 and (ulko - min24) >= 8 and nyt <= ka }}"
+    # Nykyinen siirto toimii hystereesin muistina: jo laskettua lattiaa pidetään
+    # alhaalla 20,0 asteeseen asti, uusi lasku alkaa vasta yli 20,5 asteessa.
+    # Lataus loppuu 23,0 asteessa ja alkaa uudelleen alle 22,5 asteen.
     tila: >
+      {% set laskettu = nykyinen < perus - 0.05 %}
+      {% set ladattu = nykyinen > perus + 0.05 %}
       {% if nyt < 0 %}ei_hintaa
       {% elif huone < huone_hata %}hatajarru
-      {% elif nyt >= kallis_raja and nyt >= ka %}{{ 'kallis' if huone > huone_kallis_min else 'kallis_suojaus' }}
-      {% elif huone >= huone_max %}ylaraja
+      {% elif huone > huone_sauna %}pito
+      {% elif nyt >= kallis_raja and nyt >= ka %}{{ 'kallis' if huone > (huone_kallis_min if laskettu else huone_kallis_min + 0.5) else 'kallis_suojaus' }}
+      {% elif huone >= (huone_max if ladattu else huone_max - 0.5) %}ylaraja
       {% elif max6 >= kallis_raja and nyt <= max6 - halpa_ero %}esilataus
       {% elif pakkanen %}pakkanen
       {% elif nyt <= ka - halpa_ero %}halpa
@@ -46,6 +53,7 @@
     tavoite: >
       {% if tila == 'kallis' %}{{ perus + kallis_lasku }}
       {% elif tila in ['esilataus', 'pakkanen', 'halpa'] %}{{ perus + 2 }}
+      {% elif tila == 'pito' %}{{ nykyinen }}
       {% else %}{{ perus }}{% endif %}
   conditions:
     - condition: template
@@ -58,8 +66,13 @@
           {{ tila }}: siirto {{ nykyinen }} -> {{ tavoite }} |
           hinta {{ nyt }}, max6h {{ max6 }}, ka {{ ka }} snt |
           huone {{ huone }}, ulko {{ ulko }}, min24 {{ min24 }}
+    # Kirjoitetaan vain, jos siirto muuttuu ja edellisestä muutoksesta on yli tunti.
+    # Hätäjarru ohittaa pitoajan.
     - condition: template
-      value_template: "{{ kirjoita and (tavoite | float - nykyinen) | abs > 0.05 }}"
+      value_template: >
+        {{ kirjoita and (tavoite | float - nykyinen) | abs > 0.05 and
+           (tila == 'hatajarru' or
+            (now() - states.sensor.kayran_siirto.last_changed).total_seconds() > 3600) }}
     - action: modbus.write_register
       data:
         hub: nilan
