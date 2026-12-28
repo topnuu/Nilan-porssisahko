@@ -19,7 +19,7 @@ Nilan CTS602  ⇄  RS485 (Cat6)  ⇄  USB–RS485-sovitin  ⇄  Raspberry Pi 5 /
 | Lämpöpumppu | Nilan VP18 M2 KF EK 3x400V HMI (CTS602-ohjain) |
 | Sovitin | Waveshare USB TO RS485/422, galvaanisesti erotettu (FT232RL) |
 | Kaapeli | Cat6 S/FTP, yksi kierretty pari A- ja B-linjoille |
-| Ohjain | Raspberry Pi 5, virallinen 27 W:n virtalähde, Home Assistant OS |
+| Ohjain | Raspberry Pi 5, Home Assistant OS |
 | Data | Nord Pool (HA:n oma integraatio) ja Met.no |
 
 ## Tiedostot
